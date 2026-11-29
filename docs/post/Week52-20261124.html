@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Armando Mateus – Report November 24, 2026 (Week 52)</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .slide-content { background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 25px; margin: 30px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .slide-header { color: #2c3e50; border-bottom: 3px solid #4a6fa5; padding-bottom: 10px; margin-top: 0; margin-bottom: 20px; font-size: 1.5em; }
+    .findings-summary { background-color: #f5f5f5; border-left: 4px solid #4a6fa5; padding: 15px; margin: 20px 0; border-radius: 4px; }
+    .week-banner { background-color: #2c3e50; color: #ecf0f1; padding: 5px 15px; border-radius: 20px; display: inline-block; font-weight: bold; margin-bottom: 15px; }
+    .status-box { background: #fff3cd; border-left: 6px solid #ffc107; padding: 18px; border-radius: 4px; margin: 25px 0; }
+    .status-box h4 { margin-top: 0; color: #856404; }
+    .results-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; font-size: 0.85em; }
+    .results-table th, .results-table td { border: 1px solid #dee2e6; padding: 10px; text-align: center; vertical-align: middle; }
+    .results-table th { background-color: #e9ecef; font-weight: bold; }
+    .results-table td.left { text-align: left; }
+    .results-table .pass { color: #2e7d32; font-weight: bold; }
+    .results-table .fail { color: #c62828; font-weight: bold; }
+    .methodology-box { background-color: #e8f5e9; border-left: 4px solid #2e7d32; padding: 20px; margin: 25px 0; border-radius: 4px; }
+    .error-analysis { background-color: #ffebee; border-left: 4px solid #c62828; padding: 20px; margin: 25px 0; border-radius: 4px; }
+    .scroll-table { overflow-x: auto; }
+    .scroll-table .results-table { min-width: 680px; }
+    .diagram { margin: 25px 0; background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px; }
+    .diagram-scroll { overflow-x: auto; }
+    .diagram-scroll svg { min-width: 600px; width: 100%; height: auto; }
+    .diagram figcaption, .video-card figcaption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 8px; }
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+    .video-card { background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 12px; margin: 0; }
+    .video-card h5 { margin: 0 0 8px 0; color: #2c3e50; font-size: 1em; }
+    .video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 6px; background: #000; }
+    .video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    @media (max-width: 768px) {
+      .results-table { font-size: 0.7em; }
+      .results-table th, .results-table td { padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <img src="../images/logo.png" alt="Logo" class="logo">
+      <div class="header-text">
+        <h1>Robotics Lab URJC</h1>
+        <p>Programming Robot Intelligence</p>
+      </div>
+    </div>
+    <nav>
+      <a href="../index.html">Home</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <article class="post">
+      <div class="week-banner">Week 52 · November 24, 2026</div>
+      <h2>How Much Data Is Enough? Nested Subsets Hold Up, Fresh Small Samples Do Not</h2>
+      <p class="date">November 24, 2026</p>
+
+      <!-- ========================================================= -->
+      <!-- PART 1: EXECUTIVE SUMMARY -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">📊 Part 1 — Executive Summary</h3>
+
+        <div class="findings-summary">
+          <h4>📌 What Changed This Week</h4>
+          <ul>
+            <li><strong>One eighth of the data is enough — if it is a subset of a good dataset.</strong> Nested subsets of ½, ¼ and ⅛ of a week-51 training set (down to 9,411 images) produce models that drive as well as the full set: every one of the 18 distilled students completed all three five-minute runs, and lane keeping did not change beyond the spread between seeds.</li>
+            <li><strong>Smaller sets drawn from scratch fail, and it is not only their size.</strong> Datasets of 2,000, 5,000 and 8,000 images, sampled from the base with the same mixture, fail often: teachers trained on 8,000 images complete only 50 % of the runs, against 93 % for teachers trained on the 9,411-image nested subsets. A difference of 18 % in images cannot explain this; how the dataset is built probably does.</li>
+            <li><strong>Distillation is a reliability tool, not a precision tool.</strong> When the teachers are reasonable, the students repair them: in the four nested datasets with a failing teacher, all 12 students completed every run. When the teachers are weak (2,000 images), the students are worse than the teachers (0 of 18). Students never had a smaller lateral error than their teachers.</li>
+            <li><strong>A correction to week 51: driving is not strictly repeatable.</strong> Two models changed outcome between repetitions of the same series, and the lateral error of one model varied by up to 0.017 m. Borderline models can pass or fail by small numerical differences, so three repetitions remain necessary.</li>
+          </ul>
+          <p>Short answer: data size is not the bottleneck down to about 9,000 images; data <em>diversity</em> is the next suspect, and it is now being measured directly.</p>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 2: NESTED SUBSETS -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">🪆 Part 2 — Nested Subsets: ½, ¼ and ⅛ of a Good Dataset</h3>
+
+        <p>Two week-51 datasets (Comp0, 75,285 images, sampling seeds 1 and 4) were reduced to ½, ¼ and ⅛. Each category was shuffled once with a fixed seed and the subsets take a prefix of that order, so ⅛ ⊂ ¼ ⊂ ½ ⊂ parent and the Comp0 proportions are kept exactly. The images are hard links, so the six new datasets use no extra disk space. Each dataset received five teachers (training seeds 42, 1, 2, 3 and 4) and three distilled students (α = 1, seeds 3, 5 and 6), with the week-51 recipe unchanged: 48 models, trained in about four hours.</p>
+
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th>Images</th><th>Left-turn images</th><th>Teachers: runs completed</th><th>Students: runs completed</th><th>|cte| teachers (m)</th><th>|cte| students (m)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>9,411 (⅛)</td><td>941</td><td>28/30 (93 %)</td><td class="pass">18/18</td><td>0.286</td><td>0.294</td></tr>
+              <tr><td>18,821 (¼)</td><td>1,882</td><td>28/30 (93 %)</td><td class="pass">18/18</td><td>0.297</td><td>0.304</td></tr>
+              <tr><td>37,642 (½)</td><td>3,764</td><td>24/30 (80 %)</td><td class="pass">18/18</td><td>0.304</td><td>0.308</td></tr>
+              <tr><td>75,285 (week 51, parents only)</td><td>7,528</td><td class="pass">30/30</td><td class="pass">6/6</td><td>0.297</td><td>0.321</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Series 325–327 (three repetitions); the full-size row uses series 88–90 restricted to the two parent datasets. Across the reduced sizes, students completed 54 of 54 runs (95 % Wilson interval 93–100 %) and teachers 80 of 90 (81–94 %). The weakest result is at ½, not at ⅛: within this range the training seed matters more than the amount of data. Lateral-error differences between sizes (1–3 cm) are inside the spread between seeds (0.015–0.04 m).</p>
+
+        <div class="error-analysis">
+          <h4>Where the four failing teachers fail</h4>
+          <ul>
+            <li><strong>Corner C (~249 m):</strong> one ⅛ teacher (2 of 3 runs) and one ½ teacher (3 of 3).</li>
+            <li><strong>Gas station (~441 m):</strong> one ½ teacher, in all three runs.</li>
+            <li><strong>A new point at ~1,033 m:</strong> one ¼ teacher, in 2 of 3 runs. This part of the loop never caused problems in week 51; the video is still to be reviewed.</li>
+          </ul>
+          <p>Each failing teacher belongs to a different dataset, and in each of those four datasets the three students complete every run. This repeats the week-51 observation with four cases instead of one. However, students are not more precise: their lateral error is 0.5–1 cm larger and their spread between seeds is not smaller. The week-51 statement that distillation "reduces variance" should be read as variance in <em>success</em>, not in lane keeping.</p>
+        </div>
+
+        <div class="status-box">
+          <h4>⚠️ Correction: repeatability</h4>
+          <p>Week 51 reported that a model repeats its lateral error within 0.005 m. In series 325–327, two teachers completed one run and failed two (corner C and the ~1,033 m point), and the largest variation of lateral error of one model between successful runs was 0.017 m. Driving is reproducible for most models, but borderline models are not deterministic.</p>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 3: FRESH SMALL SAMPLES -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">📉 Part 3 — Small Datasets Sampled from Scratch</h3>
+
+        <p>To find where the reduction breaks, 18 new Comp0 datasets were sampled directly from the clean base with the usual generator: 2,000, 5,000 and 8,000 images, six sampling seeds each (0, 1, 2, 4, 9, 42), with the same five teachers and three students per dataset: 144 models. Training is fast at these sizes: the 54 students took 73 minutes.</p>
+
+        <figure class="diagram">
+          <div class="diagram-scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 408" role="img" aria-label="Completed runs by dataset size, teachers and students" font-size="13" style="font-family:inherit;max-width:100%;height:auto;display:block">
+<text x="20" y="26" font-size="15" font-weight="600" fill="#2c3e50">Completed 5-minute runs by dataset size: fresh samples fail, nested subsets do not</text>
+<rect x="250" y="36" width="12" height="12" fill="#4a6fa5"/><text x="268" y="46" fill="#2c3e50">Teachers</text><rect x="350" y="36" width="12" height="12" fill="#e08a3c"/><text x="368" y="46" fill="#2c3e50">Students</text>
+<text x="20" y="72" fill="#2c3e50" font-weight="600">2,000</text><text x="20" y="88" fill="#6c757d" font-size="11.5">fresh</text>
+<rect x="250" y="60" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="60" width="84" height="14" fill="#4a6fa5"/>
+<text x="618" y="72" fill="#2c3e50">23 % · 7/30</text>
+<rect x="250" y="77" width="360" height="14" fill="#e9ecef"/>
+<text x="618" y="89" fill="#2c3e50">0 % · 0/18</text>
+<text x="20" y="116" fill="#2c3e50" font-weight="600">5,000</text><text x="20" y="132" fill="#6c757d" font-size="11.5">fresh</text>
+<rect x="250" y="104" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="104" width="204" height="14" fill="#4a6fa5"/>
+<text x="618" y="116" fill="#2c3e50">57 % · 17/30</text>
+<rect x="250" y="121" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="121" width="220" height="14" fill="#e08a3c"/>
+<text x="618" y="133" fill="#2c3e50">61 % · 11/18</text>
+<text x="20" y="160" fill="#2c3e50" font-weight="600">8,000</text><text x="20" y="176" fill="#6c757d" font-size="11.5">fresh</text>
+<rect x="250" y="148" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="148" width="180" height="14" fill="#4a6fa5"/>
+<text x="618" y="160" fill="#2c3e50">50 % · 15/30</text>
+<rect x="250" y="165" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="165" width="280" height="14" fill="#e08a3c"/>
+<text x="618" y="177" fill="#2c3e50">78 % · 14/18</text>
+<line x1="20" x2="740" y1="186" y2="186" stroke="#dee2e6"/>
+<text x="20" y="204" fill="#2c3e50" font-weight="600">9,411</text><text x="20" y="220" fill="#6c757d" font-size="11.5">nested ⅛</text>
+<rect x="250" y="192" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="192" width="336" height="14" fill="#4a6fa5"/>
+<text x="618" y="204" fill="#2c3e50">93 % · 28/30</text>
+<rect x="250" y="209" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="209" width="360" height="14" fill="#e08a3c"/>
+<text x="618" y="221" fill="#2c3e50">100 % · 18/18</text>
+<text x="20" y="248" fill="#2c3e50" font-weight="600">18,821</text><text x="20" y="264" fill="#6c757d" font-size="11.5">nested ¼</text>
+<rect x="250" y="236" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="236" width="336" height="14" fill="#4a6fa5"/>
+<text x="618" y="248" fill="#2c3e50">93 % · 28/30</text>
+<rect x="250" y="253" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="253" width="360" height="14" fill="#e08a3c"/>
+<text x="618" y="265" fill="#2c3e50">100 % · 18/18</text>
+<text x="20" y="292" fill="#2c3e50" font-weight="600">37,642</text><text x="20" y="308" fill="#6c757d" font-size="11.5">nested ½</text>
+<rect x="250" y="280" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="280" width="288" height="14" fill="#4a6fa5"/>
+<text x="618" y="292" fill="#2c3e50">80 % · 24/30</text>
+<rect x="250" y="297" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="297" width="360" height="14" fill="#e08a3c"/>
+<text x="618" y="309" fill="#2c3e50">100 % · 18/18</text>
+<text x="20" y="336" fill="#2c3e50" font-weight="600">75,285</text><text x="20" y="352" fill="#6c757d" font-size="11.5">full (wk 51)</text>
+<rect x="250" y="324" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="324" width="360" height="14" fill="#4a6fa5"/>
+<text x="618" y="336" fill="#2c3e50">100 % · 30/30</text>
+<rect x="250" y="341" width="360" height="14" fill="#e9ecef"/>
+<rect x="250" y="341" width="360" height="14" fill="#e08a3c"/>
+<text x="618" y="353" fill="#2c3e50">100 % · 6/6</text>
+<text x="20" y="388" font-size="11.5" fill="#6c757d">Fresh: series 329–330, one run per model. Nested: series 325–327. Full: series 88–90, parents seed 1 and 4 only. 300 s, 15 km/h, Town02.</text></svg></div>
+          <figcaption>Share of five-minute runs completed without a collision. The 8,000- and 9,411-image datasets differ by 18 % in size but not in their mixture; the difference is how they were built.</figcaption>
+        </figure>
+
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th>Images</th><th>How it was built</th><th>Teachers (95 % CI)</th><th>Students (95 % CI)</th><th>Main failure point</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2,000</td><td>fresh sample</td><td class="fail">23 % (12–41)</td><td class="fail">0 % (0–18)</td><td>corner A (~65 m), 33 of 41 failures</td></tr>
+              <tr><td>5,000</td><td>fresh sample</td><td>57 % (39–73)</td><td>61 % (39–80)</td><td>corner A, 15 of 20</td></tr>
+              <tr><td>8,000</td><td>fresh sample</td><td>50 % (33–67)</td><td>78 % (55–91)</td><td>corner C (~246 m), 17 of 19</td></tr>
+              <tr><td>9,411</td><td>nested subset</td><td class="pass">93 % (79–98)</td><td class="pass">100 % (82–100)</td><td>corner C, 2 failures</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Fresh samples were driven once (series 329 and 330); one 5,000-image teacher run ended at 0 m during a simulator crash and will be repeated. With a single run per model these rates are less precise than those of the nested series.</p>
+
+        <div class="methodology-box">
+          <h4>What the failures say</h4>
+          <ul>
+            <li><strong>The failure moves along the route as data grows.</strong> With 2,000 and 5,000 images the car does not take the first left corner (A); with 8,000 it takes A but fails at C. All three critical points are left turns: the left-turn category (200, 500 and 800 images) remains the weak spot.</li>
+            <li><strong>Distillation helps only above a threshold.</strong> At 8,000 images the students raise success from 50 % to 78 %; at 2,000 they fall to 0 %. Averaging five weak teachers produces a weak student.</li>
+            <li><strong>Size alone does not explain the gap.</strong> 8,000 fresh images (800 left turns) give 50 % for teachers; 9,411 nested images (941 left turns) give 93 %.</li>
+          </ul>
+        </div>
+
+        <div class="error-analysis">
+          <h4>Two hypotheses under test</h4>
+          <ol>
+            <li><strong>Diversity.</strong> A nested subset draws frames at random from a 75,285-image parent that already covers almost every base recording. If the generator takes blocks of consecutive frames from fewer recordings, a fresh 8,000-image set sees fewer distinct corners even with a similar number of frames. A script now counts distinct recordings per category and the share of consecutive frames in every dataset.</li>
+            <li><strong>Driving environment.</strong> The PC and the simulator were restarted between the nested and the fresh series. A control series re-drives the nested 9,411-image models (known to pass) together with a second run of the 8,000-image students.</li>
+          </ol>
+          <p>In parallel, an analysis tool computes Wasserstein distances between steering distributions (datasets, full base, the Comp0 population and the steering applied while driving) to test three related hypotheses: datasets closer to their peers yield better teachers; larger datasets are closer to the base, down to a floor set by the mixture; and students drive closer to the full-data teachers than their own teachers do. One limit is already clear: with only 9,853 left-turn samples in the base, a Comp0 dataset cannot exceed about 98,500 images without repeating images.</p>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 4: DRIVING INFRASTRUCTURE -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">🛠️ Part 4 — Unattended Driving: What Went Wrong and What Was Fixed</h3>
+
+        <p>This week 288 valid five-minute drives were run, most of them overnight. Running CARLA unattended for many hours exposed several problems.</p>
+
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th>Problem</th><th>Effect</th><th>Fix</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="left">Two copies of the driving queue started at once</td><td class="left">Series 322–324 invalid: distances fell from model to model (997 → 324 m) and the recorder refused to start; CARLA then crashed (segmentation fault)</td><td class="left">Single-instance lock on the watchdog; series 325–327 repeated cleanly with stable distances (1,237–1,240 m)</td></tr>
+              <tr><td class="left">CARLA crash with nobody to restart it</td><td class="left">The queue burned all its retries on an empty simulator</td><td class="left">The watchdog now waits up to 12 h for CARLA to come back and resumes where it stopped</td></tr>
+              <tr><td class="left">PC suspending overnight</td><td class="left">Risk of stopping training and driving</td><td class="left">All long jobs run under <code>systemd-inhibit</code></td></tr>
+              <tr><td class="left">The student queue waited for itself</td><td class="left">54 students did not start overnight</td><td class="left">Wait on the teacher queue's lock instead of matching its name</td></tr>
+              <tr><td class="left">Second CARLA crash (killed, code 137) during series 330</td><td class="left">One run without video; one run ended at 0 m</td><td class="left">Restarted manually; the watchdog resumed and finished the series</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Every crash so far was preceded by the screen recorder failing to start a new recording because one was still running. The cause of the second crash (possibly memory) is not yet confirmed.</p>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 5: BEHAVIOR METRICS -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">🧭 Part 5 — Behavior Metrics: Protocol and Pull Requests</h3>
+
+        <p>The formal evaluation will follow Carlos Velásquez's robustness protocol in Town02: nominal start (T0); 15 combinations of lateral offset (−1.8 to +1.8 m) and heading (−15°, 0°, +15°) (T1); three different start points (T2); initial speeds of 30–100 km/h (T3); and periodic action perturbations (T4). Reported metrics: share of successful runs and, on those runs, collisions, lane invasions, mean speed and mean deviation from the ideal trajectory. Because one model repeats almost the same drive, three repetitions per case replace the 225 runs per configuration of the original design.</p>
+
+        <div class="methodology-box">
+          <h4>Review of the two pull requests</h4>
+          <ul>
+            <li><strong>Script mode ends immediately in Python API mode.</strong> The experiment timeout is only awaited when ROS is used. The fix (wait with <code>time.sleep</code> otherwise) already exists in the project's <code>feature/carla-python-api-metrics</code> branch; it will be proposed as a separate pull request, together with an inverted condition in the same file that prevents ROS from being imported when it is needed.</li>
+            <li><strong>The pygame window stays open between repetitions (PR #742).</strong> The window belongs to the world-generator process, which was only closed indirectly when CARLA was killed. With an external CARLA server kept alive, it never ends, and its vehicle and sensors also remain in the simulator. The fix stops that process (interrupt first, so that it destroys its actors, then kill) before the experiment ends.</li>
+            <li><strong>Lane percentages counted samples, not time (PR #747).</strong> They will be weighted by the simulated-time interval between samples, keeping the sample-based value under a separate name.</li>
+          </ul>
+          <p>The patches are prepared in separate working copies of each branch and will be tested in script mode with an external CARLA before they are pushed.</p>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 6: FUTURE WORK -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">🔜 Part 6 — Future Work</h3>
+
+        <ol>
+          <li><strong>Explain the gap between fresh and nested datasets.</strong> Measure recording diversity per category, run the control series, and complete three runs for the 2,000–8,000-image models. If diversity is the cause, the generator will sample frames across all recordings instead of blocks.</li>
+          <li><strong>Wasserstein analysis.</strong> Compute the distances on the real data and test the three hypotheses; extend the comparison from steering labels to the teachers' predictions on the images.</li>
+          <li><strong>Behavior Metrics.</strong> Test and push the three fixes, answer the reviews, and run T0–T4 on a selection of teachers and students, including the best ⅛ student.</li>
+          <li><strong>Older open items.</strong> Human reference for lateral error, ablation of the week-51 changes, lighting variation and more left-turn recordings.</li>
+        </ol>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- WEEK SUMMARY -->
+      <!-- ========================================================= -->
+      <div class="online-results" style="background-color: #f8f9fa; border-left: 4px solid #1976d2; padding: 15px; margin: 20px 0;">
+        <h4>📌 WEEK 52 SUMMARY – NOVEMBER 24, 2026</h4>
+        <p>🎯 <strong>Objective:</strong> Find how much training data the clean Comp0 mixture needs, and whether distillation matters when data is scarce.</p>
+        <p>🧪 <strong>Methodologies:</strong> Nested subsets (½, ¼, ⅛) of two week-51 datasets, and 18 datasets of 2,000, 5,000 and 8,000 images sampled from scratch; five teachers and three distilled students per dataset (192 models). Driving in Town02 at 15 km/h for 300 s, three repetitions for the nested series and one for the fresh samples, with an unattended watchdog. Wilson intervals for success rates. Review of the Behavior Metrics pull requests and of the lab's robustness protocol.</p>
+        <p>📈 <strong>Key Findings:</strong> Down to 9,411 nested images, students complete 100 % of the runs and lane keeping is unchanged. Fresh samples of 2,000–8,000 images fail at the left corners (23–57 % for teachers), and size alone does not explain the gap with the nested sets. Distillation repairs failing teachers when they are reasonable and cannot when they are weak; it does not reduce lateral error. Borderline models are not deterministic between repetitions.</p>
+        <p>✅ <strong>Achievements:</strong> 192 models trained, 288 valid drives. A watchdog that resumes after simulator crashes and refuses duplicate queues. Diagnosis of the three Behavior Metrics issues, with patches prepared. Wasserstein analysis tool.</p>
+        <p>❌ <strong>Limitations:</strong> Fresh-sample results rest on one run per model. The diversity hypothesis and the control series are pending. Behavior Metrics runs and the pull request replies did not start this week. One map, one route, one weather condition.</p>
+        <p>🔜 <strong>Next Steps:</strong> Diversity measurement and control series; Wasserstein analysis; test and push the Behavior Metrics fixes and run the T0–T4 protocol.</p>
+      </div>
+
+      <div class="findings-summary">
+        <h4>📚 References</h4>
+        <ol>
+          <li>S. Paniego, R. Calvo-Palomino, J. M. Cañas. <em>Behavior Metrics: An open-source assessment tool for autonomous driving tasks.</em> SoftwareX 26, 2024. <a href="https://doi.org/10.1016/j.softx.2024.101702">doi:10.1016/j.softx.2024.101702</a></li>
+          <li>C. Velásquez. <em>Robustness experiments, week 102.</em> <a href="https://roboticslaburjc.github.io/2023-phd-carlos-velasquez/weekly%20log/week102/">roboticslaburjc.github.io/2023-phd-carlos-velasquez</a></li>
+          <li>H. Jiang, H. Narasimhan, D. Bahri, A. Cotter, A. Rostamizadeh. <em>Churn Reduction via Distillation.</em> ICLR 2022. <a href="https://arxiv.org/abs/2106.02654">arXiv:2106.02654</a></li>
+        </ol>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 – Academic Blog by Armando Mateus | Updated: November 24, 2026 (Week 52)</p>
+  </footer>
+</body>
+</html>
