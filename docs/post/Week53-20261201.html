@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Armando Mateus – Report December 1, 2026 (Week 53)</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .slide-content { background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 25px; margin: 30px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .slide-header { color: #2c3e50; border-bottom: 3px solid #4a6fa5; padding-bottom: 10px; margin-top: 0; margin-bottom: 20px; font-size: 1.5em; }
+    .findings-summary { background-color: #f5f5f5; border-left: 4px solid #4a6fa5; padding: 15px; margin: 20px 0; border-radius: 4px; }
+    .week-banner { background-color: #2c3e50; color: #ecf0f1; padding: 5px 15px; border-radius: 20px; display: inline-block; font-weight: bold; margin-bottom: 15px; }
+    .status-box { background: #fff3cd; border-left: 6px solid #ffc107; padding: 18px; border-radius: 4px; margin: 25px 0; }
+    .status-box h4 { margin-top: 0; color: #856404; }
+    .results-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; font-size: 0.85em; }
+    .results-table th, .results-table td { border: 1px solid #dee2e6; padding: 10px; text-align: center; vertical-align: middle; }
+    .results-table th { background-color: #e9ecef; font-weight: bold; }
+    .results-table td.left { text-align: left; }
+    .results-table .pass { color: #2e7d32; font-weight: bold; }
+    .results-table .fail { color: #c62828; font-weight: bold; }
+    .methodology-box { background-color: #e8f5e9; border-left: 4px solid #2e7d32; padding: 20px; margin: 25px 0; border-radius: 4px; }
+    .error-analysis { background-color: #ffebee; border-left: 4px solid #c62828; padding: 20px; margin: 25px 0; border-radius: 4px; }
+    .scroll-table { overflow-x: auto; }
+    .scroll-table .results-table { min-width: 680px; }
+    .diagram { margin: 25px 0; background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px; }
+    .diagram-scroll { overflow-x: auto; }
+    .diagram-scroll svg { min-width: 600px; width: 100%; height: auto; }
+    .diagram figcaption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 8px; }
+    .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 20px 0; }
+    .test-card { background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 10px; margin: 0; }
+    .test-card figcaption { font-size: 0.8em; color: #555; margin-top: 6px; }
+    @media (max-width: 768px) {
+      .results-table { font-size: 0.7em; }
+      .results-table th, .results-table td { padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <img src="../images/logo.png" alt="Logo" class="logo">
+      <div class="header-text">
+        <h1>Robotics Lab URJC</h1>
+        <p>Programming Robot Intelligence</p>
+      </div>
+    </div>
+    <nav>
+      <a href="../index.html">Home</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <article class="post">
+      <div class="week-banner">Week 53 · December 1, 2026</div>
+      <h2>Robustness in Behavior Metrics: Both Students Pass T0–T4, and a Camera Error Becomes a Test</h2>
+      <p class="date">December 1, 2026</p>
+
+      <!-- ========================================================= -->
+      <!-- PART 1: EXECUTIVE SUMMARY -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">📊 Part 1 — Executive Summary</h3>
+
+        <div class="findings-summary">
+          <h4>📌 What Changed This Week</h4>
+          <ul>
+            <li><strong>The robustness protocol now runs in Behavior Metrics.</strong> A reduced version of Carlos Velásquez's T0–T4 protocol was applied to the two best distilled students of weeks 51 and 52: 30 five-minute runs per model in a single Behavior Metrics session.</li>
+            <li><strong>With the correct camera, 59 of 60 runs were completed.</strong> The student trained on 9,411 images performs almost the same as the one trained on 75,285, so the week-52 result also holds under perturbations.</li>
+            <li><strong>A camera error turned into an unplanned robustness test.</strong> The first runs placed the camera 1 m higher than in training. The models still completed every run without perturbations, but drove 0.86 m off-centre and lost most of their margin against strong steering perturbations (1 of 6 runs completed).</li>
+            <li><strong>A new test is proposed:</strong> T5, camera height, since the protocol never perturbs what the model sees.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 2: PROTOCOL -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">🧭 Part 2 — The Protocol as Implemented</h3>
+
+        <p>Two students were evaluated: the best nested ⅛ student of week 52 (9,411 images, <code>c14_dist_w52-9411_Comp0nest-seed1_213520_2</code>) and the best student on the full week-51 dataset (75,285 images, <code>c14_dist_w51-75285_Comp0-seed1_110230</code>). A new brain chains all runs in one session and, after a crash, resumes where it stopped.</p>
+
+
+        <div class="test-grid">
+          <figure class="test-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 175" role="img" aria-label="T0: nominal start in the centre of the lane" font-size="11" style="font-family:inherit;width:100%;height:auto;display:block"><defs><marker id="m0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a6fa5"/></marker><marker id="m0o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e08a3c"/></marker></defs><rect x="60" y="8" width="80" height="140" fill="#e9ecef"/><line x1="60" y1="8" x2="60" y2="148" stroke="#adb5bd" stroke-width="2"/><line x1="140" y1="8" x2="140" y2="148" stroke="#adb5bd" stroke-width="2"/><line x1="100" y1="8" x2="100" y2="148" stroke="#adb5bd" stroke-width="2" stroke-dasharray="8 6"/><line x1="120" y1="112" x2="120" y2="22" stroke="#4a6fa5" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#m0)"/><rect x="114" y="114" width="12" height="22" rx="3" fill="#4a6fa5" /><text x="100" y="166" text-anchor="middle" fill="#2c3e50">centre of the right lane</text></svg><figcaption><strong>T0 · Nominal.</strong> The reference run.</figcaption></figure>
+          <figure class="test-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 175" role="img" aria-label="T1: start shifted sideways and turned, then the car returns to the lane centre" font-size="11" style="font-family:inherit;width:100%;height:auto;display:block"><defs><marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a6fa5"/></marker><marker id="m1o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e08a3c"/></marker></defs><rect x="60" y="8" width="80" height="140" fill="#e9ecef"/><line x1="60" y1="8" x2="60" y2="148" stroke="#adb5bd" stroke-width="2"/><line x1="140" y1="8" x2="140" y2="148" stroke="#adb5bd" stroke-width="2"/><line x1="100" y1="8" x2="100" y2="148" stroke="#adb5bd" stroke-width="2" stroke-dasharray="8 6"/><rect x="114" y="114" width="12" height="22" rx="3" fill="none" stroke="#6c757d" stroke-dasharray="3 2"/><path d="M137 112 C 137 80, 120 72, 120 24" fill="none" stroke="#4a6fa5" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#m1)"/><g transform="rotate(15 137 125)"><rect x="131" y="114" width="12" height="22" rx="3" fill="#4a6fa5" /></g><line x1="120" y1="143" x2="137" y2="143" stroke="#e08a3c" stroke-width="1.5" marker-end="url(#m1o)"/><text x="146" y="146" fill="#e08a3c" font-weight="600">±1.8 m</text><text x="146" y="104" fill="#e08a3c" font-weight="600">±15°</text><text x="100" y="166" text-anchor="middle" fill="#2c3e50">5 offsets × 3 headings</text></svg><figcaption><strong>T1 · Offset and heading.</strong> Start shifted and turned.</figcaption></figure>
+          <figure class="test-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 175" role="img" aria-label="T2: three other start points along the route, at 25, 50 and 75 percent" font-size="11" style="font-family:inherit;width:100%;height:auto;display:block"><defs><marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a6fa5"/></marker><marker id="m2o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e08a3c"/></marker></defs><rect x="30" y="20" width="140" height="120" rx="24" fill="none" stroke="#adb5bd" stroke-width="10"/><circle cx="30" cy="80" r="6" fill="#6c757d"/><text x="40" y="84" fill="#6c757d">T0 start</text><circle cx="100" cy="20" r="6" fill="#4a6fa5"/><text x="100" y="12" text-anchor="middle" fill="#4a6fa5" font-weight="600">25 %</text><circle cx="170" cy="80" r="6" fill="#4a6fa5"/><text x="160" y="84" text-anchor="end" fill="#4a6fa5" font-weight="600">50 %</text><circle cx="100" cy="140" r="6" fill="#4a6fa5"/><text x="100" y="156" text-anchor="middle" fill="#4a6fa5" font-weight="600">75 %</text><text x="100" y="172" text-anchor="middle" fill="#2c3e50">same route, other starts</text></svg><figcaption><strong>T2 · Start points.</strong> Other points of the route.</figcaption></figure>
+          <figure class="test-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 175" role="img" aria-label="T3: the car starts at 30, 60 or 80 km/h and the controller slows it to 15 km/h" font-size="11" style="font-family:inherit;width:100%;height:auto;display:block"><defs><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a6fa5"/></marker><marker id="m3o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e08a3c"/></marker></defs><rect x="60" y="8" width="80" height="140" fill="#e9ecef"/><line x1="60" y1="8" x2="60" y2="148" stroke="#adb5bd" stroke-width="2"/><line x1="140" y1="8" x2="140" y2="148" stroke="#adb5bd" stroke-width="2"/><line x1="100" y1="8" x2="100" y2="148" stroke="#adb5bd" stroke-width="2" stroke-dasharray="8 6"/><rect x="114" y="118" width="12" height="22" rx="3" fill="#4a6fa5" /><line x1="120" y1="114" x2="120" y2="62" stroke="#e08a3c" stroke-width="4" marker-end="url(#m3o)"/><line x1="120" y1="56" x2="120" y2="22" stroke="#4a6fa5" stroke-width="2" marker-end="url(#m3)"/><text x="146" y="92" fill="#e08a3c" font-weight="600">30/60/80</text><text x="146" y="104" fill="#e08a3c">km/h</text><text x="146" y="38" fill="#4a6fa5" font-weight="600">15 km/h</text><text x="100" y="166" text-anchor="middle" fill="#2c3e50">fast start, then cruise</text></svg><figcaption><strong>T3 · Initial speed.</strong> Fast start, then 15 km/h.</figcaption></figure>
+          <figure class="test-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 175" role="img" aria-label="T4: the steering is forced to one side for 0.4 seconds every 8 seconds and the car must recover" font-size="11" style="font-family:inherit;width:100%;height:auto;display:block"><defs><marker id="m4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4a6fa5"/></marker><marker id="m4o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e08a3c"/></marker></defs><rect x="60" y="8" width="80" height="140" fill="#e9ecef"/><line x1="60" y1="8" x2="60" y2="148" stroke="#adb5bd" stroke-width="2"/><line x1="140" y1="8" x2="140" y2="148" stroke="#adb5bd" stroke-width="2"/><line x1="100" y1="8" x2="100" y2="148" stroke="#adb5bd" stroke-width="2" stroke-dasharray="8 6"/><rect x="114" y="124" width="12" height="22" rx="3" fill="#4a6fa5" /><polyline points="120,122 120,108 109,98 120,86 120,64 109,54 120,42 120,20" fill="none" stroke="#4a6fa5" stroke-width="2" marker-end="url(#m4)"/><line x1="126" y1="101" x2="112" y2="101" stroke="#e08a3c" stroke-width="3" marker-end="url(#m4o)"/><line x1="126" y1="57" x2="112" y2="57" stroke="#e08a3c" stroke-width="3" marker-end="url(#m4o)"/><text x="146" y="104" fill="#e08a3c" font-weight="600">push</text><text x="146" y="116" fill="#e08a3c">0.4 s</text><text x="146" y="80" fill="#6c757d">every 8 s</text><text x="100" y="166" text-anchor="middle" fill="#2c3e50">±0.20 (T4n) · ±0.40 (T4r)</text></svg><figcaption><strong>T4 · Steering pushes.</strong> The car must recover each time.</figcaption></figure>
+        </div>
+
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th>Test</th><th>What changes</th><th>Variants</th><th>Runs per model</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>T0</td><td class="left">Nominal start</td><td class="left">—</td><td>3</td></tr>
+              <tr><td>T1</td><td class="left">Lateral offset × initial heading</td><td class="left">−1.8, −0.9, 0, +0.9, +1.8 m × −15°, 0°, +15°</td><td>15</td></tr>
+              <tr><td>T2</td><td class="left">Start point along the T0 route</td><td class="left">25 %, 50 %, 75 %</td><td>3</td></tr>
+              <tr><td>T3</td><td class="left">Initial speed</td><td class="left">30, 60, 80 km/h</td><td>3</td></tr>
+              <tr><td>T4n</td><td class="left">Steering override every 8 s for 0.4 s</td><td class="left">±0.20</td><td>3</td></tr>
+              <tr><td>T4r</td><td class="left">Same, reinforced (DAgger magnitude)</td><td class="left">±0.40</td><td>3</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A run succeeds if it reaches 300 s of simulated time without a collision, without leaving the road (|cte| &gt; 3 m for 2 s) and without stopping. As in the protocol, lane invasions count broken markings only (merged within 0.5 s) and collisions need an impulse above 0.1. Setup: Town02, CARLA 0.9.15, synchronous mode at 20 Hz, speed controller at 15 km/h.</p>
+
+        <div class="status-box">
+          <h4>⚠️ Differences from the original protocol</h4>
+          <ul>
+            <li><strong>Repetitions:</strong> one per variant in T1–T3 and three in T0 and T4, instead of many runs per configuration. Driving is nearly, but not strictly, repeatable: the three T0 runs gave |cte| 0.1309 / 0.1313 / 0.1313 m and 0.1250 / 0.1250 / 0.1247 m. Week 52 showed that borderline models can change outcome between repetitions, so single runs remain a limitation.</li>
+            <li><strong>T3:</strong> 30–80 km/h instead of 30–100 km/h. The speed controller brings the car back to 15 km/h, so this test only affects the first seconds.</li>
+            <li><strong>Our own choices:</strong> the protocol does not fix the T4n magnitude (±0.20 is our choice), the T2 start points or the success criterion.</li>
+            <li><strong>Lateral error:</strong> measured as the distance to the centre of the nearest driving lane. It is not comparable with the |cte| of the week 51–52 driving script (0.29 m for the same 9,411-image student).</li>
+          </ul>
+          <p>The results are therefore useful to compare models and detect clear failures, not as success rates comparable with Velásquez's.</p>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 3: CAMERA ERROR -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">🎥 Part 3 — Correction and an Unplanned Test: Camera Height</h3>
+
+        <p>The first runs placed the camera at 2.4 m instead of the 1.4 m used to record the training data. The cause was a variable assignment in our test brain that repeated the base brain's camera mount. A <code>CameraMount</code> parameter now sets the height, and all tests were repeated at 1.4 m.</p>
+
+        <figure class="diagram"><div class="diagram-scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" role="img" aria-label="Side view of the car with the camera at 1.4 m and at 2.4 m, and what each camera sees" font-size="13" style="font-family:inherit;max-width:100%;height:auto;display:block"><defs><marker id="mc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6c757d"/></marker></defs><text x="20" y="24" font-size="15" font-weight="600" fill="#2c3e50">Same car, camera 1 m higher: the road looks different to the network</text><line x1="20" y1="240" x2="540" y2="240" stroke="#adb5bd" stroke-width="3"/><path d="M80 228 L80 192 L140 185 L185 153 L290 153 L330 185 L360 192 L360 228 Z" fill="#dfe6ef" stroke="#2c3e50" stroke-width="1.5"/><circle cx="130" cy="230" r="14" fill="#2c3e50"/><circle cx="310" cy="230" r="14" fill="#2c3e50"/><line x1="310" y1="156.0" x2="310" y2="96.0" stroke="#e08a3c" stroke-dasharray="4 3"/><line x1="310" y1="156.0" x2="540" y2="156.0" stroke="#4a6fa5" stroke-dasharray="6 4"/><line x1="310" y1="156.0" x2="422" y2="240" stroke="#4a6fa5" stroke-width="2"/><circle cx="310" cy="156.0" r="7" fill="#4a6fa5"/><text x="400" y="148.0" text-anchor="start" fill="#4a6fa5" font-weight="600">1.4 m (training)</text><circle cx="422" cy="240" r="4" fill="#4a6fa5"/><line x1="310" y1="96.0" x2="540" y2="96.0" stroke="#e08a3c" stroke-dasharray="6 4"/><line x1="310" y1="96.0" x2="502" y2="240" stroke="#e08a3c" stroke-width="2"/><circle cx="310" cy="96.0" r="7" fill="#e08a3c"/><text x="324" y="86.0" text-anchor="start" fill="#e08a3c" font-weight="600">2.4 m (error)</text><circle cx="502" cy="240" r="4" fill="#e08a3c"/><text x="420" y="262" fill="#4a6fa5" font-size="11.5">road visible from 1.9 m ahead</text><text x="420" y="278" fill="#e08a3c" font-size="11.5">road visible from 3.2 m ahead</text><text x="545" y="160.0" fill="#6c757d" font-size="11.5">level</text><text x="590" y="34" fill="#4a6fa5" font-weight="600" font-size="12">Camera view at 1.4 m</text><rect x="590" y="40" width="150" height="105" fill="#eef3f8" stroke="#4a6fa5" stroke-width="2"/><polygon points="665.0,92.5 594.7,145 735.3,145" fill="#cfd6de"/><line x1="590" y1="92.5" x2="740" y2="92.5" stroke="#adb5bd" stroke-dasharray="3 3"/><line x1="665.0" y1="92.5" x2="594.7" y2="145" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4"/><line x1="665.0" y1="92.5" x2="735.3" y2="145" stroke="#ffffff" stroke-width="2"/><text x="590" y="159" fill="#e08a3c" font-weight="600" font-size="12">Camera view at 2.4 m</text><rect x="590" y="165" width="150" height="105" fill="#eef3f8" stroke="#e08a3c" stroke-width="2"/><polygon points="665.0,217.5 624.0,270 706.0,270" fill="#cfd6de"/><line x1="590" y1="217.5" x2="740" y2="217.5" stroke="#adb5bd" stroke-dasharray="3 3"/><line x1="665.0" y1="217.5" x2="624.0" y2="270" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4"/><line x1="665.0" y1="217.5" x2="706.0" y2="270" stroke="#ffffff" stroke-width="2"/></svg></div><figcaption>Simplified side view, camera level, 90° field of view. One metre higher, the first visible road is farther ahead and the same lane appears narrower in the image. The network only saw the 1.4 m view in training, so it probably reads the 2.4 m image as a different position in the lane and drives off-centre.</figcaption></figure>
+
+        <figure class="diagram">
+          <div class="diagram-scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 352" role="img" aria-label="Completed runs per test with the camera at 2.4 m and at 1.4 m, both models together" font-size="13" style="font-family:inherit;max-width:100%;height:auto;display:block">
+<text x="20" y="26" font-size="15" font-weight="600" fill="#2c3e50">Completed runs per test, both students together: the high camera fails under strong perturbations</text>
+<rect x="250" y="36" width="12" height="12" fill="#e08a3c"/><text x="268" y="46" fill="#2c3e50">Camera 2.4 m (error)</text><rect x="430" y="36" width="12" height="12" fill="#4a6fa5"/><text x="448" y="46" fill="#2c3e50">Camera 1.4 m (training)</text>
+<text x="20" y="72" fill="#2c3e50" font-weight="600">T0</text><text x="20" y="88" fill="#6c757d" font-size="11.5">nominal</text>
+<rect x="250" y="60" width="360" height="14" fill="#e9ecef"/><rect x="250" y="60" width="360" height="14" fill="#e08a3c"/><text x="618" y="72" fill="#2c3e50">6/6</text>
+<rect x="250" y="77" width="360" height="14" fill="#e9ecef"/><rect x="250" y="77" width="360" height="14" fill="#4a6fa5"/><text x="618" y="89" fill="#2c3e50">6/6</text>
+<text x="20" y="116" fill="#2c3e50" font-weight="600">T1</text><text x="20" y="132" fill="#6c757d" font-size="11.5">offset × heading</text>
+<rect x="250" y="104" width="360" height="14" fill="#e9ecef"/><rect x="250" y="104" width="360" height="14" fill="#e08a3c"/><text x="618" y="116" fill="#2c3e50">29/29</text>
+<rect x="250" y="121" width="360" height="14" fill="#e9ecef"/><rect x="250" y="121" width="360" height="14" fill="#4a6fa5"/><text x="618" y="133" fill="#2c3e50">30/30</text>
+<text x="20" y="160" fill="#2c3e50" font-weight="600">T2</text><text x="20" y="176" fill="#6c757d" font-size="11.5">start points</text>
+<rect x="250" y="148" width="360" height="14" fill="#e9ecef"/><rect x="250" y="148" width="360" height="14" fill="#e08a3c"/><text x="618" y="160" fill="#2c3e50">2/2</text>
+<rect x="250" y="165" width="360" height="14" fill="#e9ecef"/><rect x="250" y="165" width="360" height="14" fill="#4a6fa5"/><text x="618" y="177" fill="#2c3e50">6/6</text>
+<text x="20" y="204" fill="#2c3e50" font-weight="600">T3</text><text x="20" y="220" fill="#6c757d" font-size="11.5">initial speed</text>
+<rect x="250" y="192" width="360" height="14" fill="#e9ecef"/><rect x="250" y="192" width="360" height="14" fill="#e08a3c"/><text x="618" y="204" fill="#2c3e50">3/3</text>
+<rect x="250" y="209" width="360" height="14" fill="#e9ecef"/><rect x="250" y="209" width="360" height="14" fill="#4a6fa5"/><text x="618" y="221" fill="#2c3e50">6/6</text>
+<text x="20" y="248" fill="#2c3e50" font-weight="600">T4n</text><text x="20" y="264" fill="#6c757d" font-size="11.5">steering ±0.20</text>
+<rect x="250" y="236" width="360" height="14" fill="#e9ecef"/><rect x="250" y="236" width="240" height="14" fill="#e08a3c"/><text x="618" y="248" fill="#2c3e50">4/6</text>
+<rect x="250" y="253" width="360" height="14" fill="#e9ecef"/><rect x="250" y="253" width="300" height="14" fill="#4a6fa5"/><text x="618" y="265" fill="#2c3e50">5/6</text>
+<text x="20" y="292" fill="#2c3e50" font-weight="600">T4r</text><text x="20" y="308" fill="#6c757d" font-size="11.5">steering ±0.40</text>
+<rect x="250" y="280" width="360" height="14" fill="#e9ecef"/><rect x="250" y="280" width="60" height="14" fill="#e08a3c"/><text x="618" y="292" fill="#2c3e50">1/6</text>
+<rect x="250" y="297" width="360" height="14" fill="#e9ecef"/><rect x="250" y="297" width="360" height="14" fill="#4a6fa5"/><text x="618" y="309" fill="#2c3e50">6/6</text>
+<text x="20" y="340" font-size="11.5" fill="#6c757d">At 2.4 m the run of the 75,285-image student stopped after 23 of 30 runs (no T2 or T3). Town02, 300 s, 15 km/h, CARLA 0.9.15.</text></svg></div>
+          <figcaption>Share of five-minute runs completed without a collision or leaving the road. Without a second perturbation the high camera passes every test; with strong steering perturbations it does not.</figcaption>
+        </figure>
+
+        <div class="methodology-box">
+          <h4>What works with a camera 1 m too high</h4>
+          <ul>
+            <li><strong>No failures without a second perturbation:</strong> all 40 runs of T0–T3 completed (95 % CI 91–100 %), including starts 1.8 m off-centre or turned 15°.</li>
+            <li><strong>Stable, not erratic:</strong> the lateral error stays at 0.85–0.88 m in every test and for both models.</li>
+          </ul>
+        </div>
+        <div class="error-analysis">
+          <h4>What does not work</h4>
+          <ul>
+            <li><strong>Lane keeping degrades:</strong> the car drives 0.86 m off-centre, crosses the centre line 58–71 times per run and spends 3–7 % of the time in the opposite lane. In traffic this would not be acceptable.</li>
+            <li><strong>The margin is used up:</strong> under T4r only 1 of 6 runs finished (CI 3–56 %), against 6 of 6 at 1.4 m. The collisions were always at the same pole (9,411-image student) or guardrail (75,285-image student).</li>
+          </ul>
+          <p>The models degrade gracefully: the viewpoint shift alone does not make them fail, but it consumes the margin they need to absorb a second perturbation. With a single unplanned shift, this motivates a proper test (Part 6) rather than a conclusion.</p>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 4: RESULTS AT 1.4 M -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">✅ Part 4 — Results with the Correct Camera Height (1.4 m, as in Training)</h3>
+
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th rowspan="2">Test</th><th colspan="3">Student 9,411 images</th><th colspan="3">Student 75,285 images</th></tr>
+              <tr><th>Completed</th><th>|cte| (m)</th><th>Centre-line crossings / run</th><th>Completed</th><th>|cte| (m)</th><th>Centre-line crossings / run</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>T0</td><td class="pass">3/3</td><td>0.131</td><td>0</td><td class="pass">3/3</td><td>0.125</td><td>0</td></tr>
+              <tr><td>T1</td><td class="pass">15/15</td><td>0.137</td><td>0.6</td><td class="pass">15/15</td><td>0.131</td><td>0.7</td></tr>
+              <tr><td>T2</td><td class="pass">3/3</td><td>0.127</td><td>0</td><td class="pass">3/3</td><td>0.134</td><td>0</td></tr>
+              <tr><td>T3</td><td class="pass">3/3</td><td>0.132</td><td>0</td><td class="pass">3/3</td><td>0.125</td><td>0</td></tr>
+              <tr><td>T4n</td><td class="fail">2/3</td><td>0.163</td><td>1.3</td><td class="pass">3/3</td><td>0.182</td><td>2.3</td></tr>
+              <tr><td>T4r</td><td class="pass">3/3</td><td>0.201</td><td>12.3</td><td class="pass">3/3</td><td>0.214</td><td>15.3</td></tr>
+              <tr><td><strong>Total</strong></td><td><strong>29/30</strong><br>(83–99 %)</td><td></td><td></td><td><strong>30/30</strong><br>(89–100 %)</td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Without steering perturbations (T0–T3)</strong> both students stay at 0.12–0.14 m from the lane centre, whatever the start offset, heading, start point or initial speed.</li>
+          <li><strong>Steering perturbations leave a mark but no failure.</strong> After each push, the peak lateral error reaches about 0.36 m (T4n) and 0.55 m (T4r), and the car crosses the centre line 12–15 times per T4r run, yet it always recovers.</li>
+          <li><strong>The only failure</strong> is the second T4n run of the 9,411-image student: a guardrail collision at 298.1 s, 2 s before the end. With three runs per perturbation, 2/3 against 3/3 does not separate the models.</li>
+        </ul>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 5: INFRASTRUCTURE -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">🛠️ Part 5 — Running the Tests: What Went Wrong and What Was Fixed</h3>
+
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th>Problem</th><th>Effect</th><th>Fix</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="left">Camera mount repeated from the base brain (2.4 m)</td><td class="left">Two full test series with a 0.86 m bias</td><td class="left"><code>CameraMount</code> parameter; tests repeated at 1.4 m</td></tr>
+              <tr><td class="left">First attempt in the training environment (Python 3.7)</td><td class="left">Missing GUI and simulator dependencies</td><td class="left">Use the Behavior Metrics environment that already worked with last weeks' patches</td></tr>
+              <tr><td class="left">Simulator timeout when Behavior Metrics starts recording during the brain's long settle loop</td><td class="left">Intermittent crash at the start of a session</td><td class="left"><strong>Open.</strong> Relaunching works because the brain skips finished runs; a non-blocking settle is planned</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The week-52 data analyses and the pull-request replies were put on hold to prioritise these results.</p>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- PART 6: FUTURE WORK -->
+      <!-- ========================================================= -->
+      <div class="slide-content">
+        <h3 class="slide-header">🔜 Part 6 — Future Work</h3>
+
+        <ol>
+          <li><strong>T5: robustness to camera height.</strong> Camera at 1.0, 1.2, 1.4, 1.6, 1.9 and 2.4 m, with position and field of view fixed. At each height, one T0 run (pure bias) and three T4r runs (remaining margin): 24 runs, about 2 h per model. Questions: from which height does lane keeping fail, and from which does T4r fail; is lowering the camera as harmful as raising it; is the 9,411-image student more fragile. A T6 could then vary camera pitch.</li>
+          <li><strong>Behavior Metrics' own metrics.</strong> Compute per run the share of time in the right lane and out of the driving lane, and invasions by marking type, from the recordings already saved.</li>
+          <li><strong>Update the Behavior Metrics patches.</strong> Bring this week's changes into the pull requests (configurable camera mount, the test brain) and fix the issues reported in the reviews: script mode in Python API mode, the pygame window left open (PR #742) and time-weighted lane percentages (PR #747). The intermittent start-up crash should be fixed before the patches are proposed.</li>
+          <li><strong>More repetitions of T4.</strong> With a different perturbation seed, to separate the two students.</li>
+          <li><strong>Pending from week 52.</strong> Diversity measurement, control series and Wasserstein analysis.</li>
+        </ol>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- WEEK SUMMARY -->
+      <!-- ========================================================= -->
+      <div class="online-results" style="background-color: #f8f9fa; border-left: 4px solid #1976d2; padding: 15px; margin: 20px 0;">
+        <h4>📌 WEEK 53 SUMMARY – DECEMBER 1, 2026</h4>
+        <p>🎯 <strong>Objective:</strong> Evaluate the best models of weeks 51 and 52 with the lab's robustness protocol in Behavior Metrics.</p>
+        <p>🧪 <strong>Methodologies:</strong> Reduced T0–T4 protocol (60 five-minute runs at the training camera height, 52 more at 2.4 m) on two distilled students (9,411 and 75,285 images), in Town02 with CARLA 0.9.15 in synchronous mode, run by a brain that chains all runs in one session. Wilson intervals for success rates.</p>
+        <p>📈 <strong>Key Findings:</strong> At 1.4 m, 59 of 60 runs completed and the two students are nearly equal, also under perturbations. At 2.4 m the models still pass every test without a second perturbation, but with a 0.86 m bias and only 1 of 6 runs under strong steering perturbations: they degrade gracefully but lose their margin.</p>
+        <p>✅ <strong>Achievements:</strong> T0–T4 running in Behavior Metrics, resumable after crashes, with a configurable camera mount. Diagnosis and correction of the camera error. Proposal of a camera-height test (T5).</p>
+        <p>❌ <strong>Limitations:</strong> Few repetitions and driving not strictly repeatable; adapted T3 range, T4n magnitude, start points and success criterion; lateral error not comparable with earlier weeks; CARLA 0.9.15 against 0.9.14 for training data; Behavior Metrics' own metrics not yet computed; one intermittent crash still open.</p>
+        <p>🔜 <strong>Next Steps:</strong> Run T5; update the Behavior Metrics patches and answer the reviews; add Behavior Metrics' metrics; resume the week-52 data analyses.</p>
+      </div>
+
+      <div class="findings-summary">
+        <h4>📚 References</h4>
+        <ol>
+          <li>S. Paniego, R. Calvo-Palomino, J. M. Cañas. <em>Behavior Metrics: An open-source assessment tool for autonomous driving tasks.</em> SoftwareX 26, 2024. <a href="https://doi.org/10.1016/j.softx.2024.101702">doi:10.1016/j.softx.2024.101702</a></li>
+          <li>C. Velásquez. <em>Robustness experiments, week 102.</em> <a href="https://roboticslaburjc.github.io/2023-phd-carlos-velasquez/weekly%20log/week102/">roboticslaburjc.github.io/2023-phd-carlos-velasquez</a></li>
+        </ol>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 – Academic Blog by Armando Mateus | Updated: December 1, 2026 (Week 53)</p>
+  </footer>
+</body>
+</html>
