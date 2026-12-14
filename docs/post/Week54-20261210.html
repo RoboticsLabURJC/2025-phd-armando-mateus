@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Armando Mateus – Report December 14, 2026 (Week 54)</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .slide-content { background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 25px; margin: 30px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .slide-header { color: #2c3e50; border-bottom: 3px solid #4a6fa5; padding-bottom: 10px; margin-top: 0; margin-bottom: 20px; font-size: 1.5em; }
+    .findings-summary { background-color: #f5f5f5; border-left: 4px solid #4a6fa5; padding: 15px; margin: 20px 0; border-radius: 4px; }
+    .week-banner { background-color: #2c3e50; color: #ecf0f1; padding: 5px 15px; border-radius: 20px; display: inline-block; font-weight: bold; margin-bottom: 15px; }
+    .status-box { background: #fff3cd; border-left: 6px solid #ffc107; padding: 18px; border-radius: 4px; margin: 25px 0; }
+    .status-box h4 { margin-top: 0; color: #856404; }
+    .results-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; font-size: 0.85em; }
+    .results-table th, .results-table td { border: 1px solid #dee2e6; padding: 10px; text-align: center; vertical-align: middle; }
+    .results-table th { background-color: #e9ecef; font-weight: bold; }
+    .results-table td.left { text-align: left; }
+    .results-table .pass { color: #2e7d32; font-weight: bold; }
+    .results-table .fail { color: #c62828; font-weight: bold; }
+    .methodology-box { background-color: #e8f5e9; border-left: 4px solid #2e7d32; padding: 20px; margin: 25px 0; border-radius: 4px; }
+    .error-analysis { background-color: #ffebee; border-left: 4px solid #c62828; padding: 20px; margin: 25px 0; border-radius: 4px; }
+    .scroll-table { overflow-x: auto; }
+    .scroll-table .results-table { min-width: 680px; }
+    .diagram { margin: 25px 0; background: white; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px; }
+    .diagram-scroll { overflow-x: auto; }
+    .diagram-scroll svg { min-width: 600px; width: 100%; height: auto; }
+    .diagram figcaption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 8px; }
+    @media (max-width: 768px) {
+      .results-table { font-size: 0.7em; }
+      .results-table th, .results-table td { padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <img src="../images/logo.png" alt="Logo" class="logo">
+      <div class="header-text">
+        <h1>Robotics Lab URJC</h1>
+        <p>Programming Robot Intelligence</p>
+      </div>
+    </div>
+    <nav>
+      <a href="../index.html">Home</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <article class="post">
+      <div class="week-banner">Week 54 · December 14, 2026</div>
+      <h2>Fixing the Behavior Metrics Hang: Five Pull Requests and a More Robust Setup</h2>
+      <p class="date">December 14, 2026</p>
+
+      <!-- PART 1 -->
+      <div class="slide-content">
+        <h3 class="slide-header">📊 Part 1 — Executive Summary</h3>
+
+        <div class="findings-summary">
+          <h4>📌 What Changed This Week</h4>
+          <ul>
+            <li><strong>The intermittent Behavior Metrics (BM) hang has a reproducible cause.</strong> Launching BM on a CARLA world that is already in synchronous mode with the map already loaded makes the generator and the controller wait for ticks that never arrive, while the server's memory grows from 3.7 GB to 19.7 GB in about 30 s.</li>
+            <li><strong>Four new pull requests and one update.</strong> #749 (script mode), #750 (bounded wait), #751 (world reset) and #752 (GUI error) are open; #747 now weights the lane percentages by simulated time, as the review asked.</li>
+            <li><strong>The setup is harder to break.</strong> A headless test server, a launcher that cleans the previous session, a memory monitor with an automatic brake and a status monitor.</li>
+            <li><strong>Scope:</strong> everything was tested in Python API mode only. ROS modes were not run.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PART 2 -->
+      <div class="slide-content">
+        <h3 class="slide-header">🔎 Part 2 — The Problem and Its Cause</h3>
+
+        <p>The hang appeared as a <code>TimeoutException</code> or as endless <em>Waiting for vehicles!</em> messages. Starting the world from a fresh server never failed. Starting BM with the world already synchronous and Town02 already loaded always did.</p>
+
+        <figure class="diagram"><div class="diagram-scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-label="Chain of events that makes BM hang, and the fix" font-size="12" style="font-family:inherit;max-width:100%;height:auto;display:block">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6c757d"/></marker></defs>
+<text x="0" y="16" font-weight="600" fill="#2c3e50" font-size="13">Without the fix</text>
+<rect x="0" y="26" width="140" height="58" rx="8" fill="#fff" stroke="#adb5bd" stroke-width="1.5"/><text x="70" y="50" text-anchor="middle" fill="#2c3e50">World already</text><text x="70" y="68" text-anchor="middle" fill="#2c3e50">synchronous + Town02</text>
+<line x1="140" y1="55" x2="170" y2="55" stroke="#6c757d" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="176" y="26" width="140" height="58" rx="8" fill="#fff" stroke="#adb5bd" stroke-width="1.5"/><text x="246" y="50" text-anchor="middle" fill="#2c3e50">Generator asks</text><text x="246" y="68" text-anchor="middle" fill="#2c3e50">to load Town02</text>
+<line x1="316" y1="55" x2="346" y2="55" stroke="#6c757d" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="352" y="26" width="140" height="58" rx="8" fill="#fff" stroke="#adb5bd" stroke-width="1.5"/><text x="422" y="50" text-anchor="middle" fill="#2c3e50">Already loaded:</text><text x="422" y="68" text-anchor="middle" fill="#2c3e50">no reload</text>
+<line x1="492" y1="55" x2="522" y2="55" stroke="#6c757d" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="528" y="26" width="232" height="58" rx="8" fill="#ffebee" stroke="#c62828" stroke-width="1.5"/><text x="644" y="50" text-anchor="middle" fill="#2c3e50">Still synchronous: nobody ticks,</text><text x="644" y="68" text-anchor="middle" fill="#2c3e50">everyone waits, memory grows</text>
+<text x="0" y="130" font-weight="600" fill="#2c3e50" font-size="13">With the fix</text>
+<rect x="0" y="140" width="140" height="58" rx="8" fill="#fff" stroke="#adb5bd" stroke-width="1.5"/><text x="70" y="164" text-anchor="middle" fill="#2c3e50">World already</text><text x="70" y="182" text-anchor="middle" fill="#2c3e50">synchronous + Town02</text>
+<line x1="140" y1="169" x2="170" y2="169" stroke="#6c757d" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="176" y="140" width="190" height="58" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="271" y="164" text-anchor="middle" fill="#2c3e50">BM resets the world to</text><text x="271" y="182" text-anchor="middle" fill="#2c3e50">asynchronous mode (#751)</text>
+<line x1="366" y1="169" x2="396" y2="169" stroke="#6c757d" stroke-width="1.6" marker-end="url(#a1)"/>
+<rect x="402" y="140" width="358" height="58" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="581" y="164" text-anchor="middle" fill="#2c3e50">Runs normally; if no vehicle ever appears,</text><text x="581" y="182" text-anchor="middle" fill="#2c3e50">a clear error after 120 s instead of waiting forever (#750)</text>
+<text x="0" y="232" fill="#6c757d" font-size="11.5">The "no reload keeps the old settings" step fits every test but was inferred: CARLA's load_world_if_different was not read.</text>
+</svg></div><figcaption>Cause chain and fix. The cause is reproducible; the exact internal step is a hypothesis.</figcaption></figure>
+
+        <figure class="diagram"><div class="diagram-scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Server memory in three situations" font-size="12" style="font-family:inherit;max-width:100%;height:auto;display:block">
+<text x="0" y="16" font-weight="600" fill="#2c3e50" font-size="13">CARLA server memory (MiB)</text>
+<text x="0" y="56" fill="#2c3e50">Server alone, synchronous</text><rect x="210" y="42" width="72" height="20" rx="3" fill="#e08a3c" opacity=".35" stroke="#e08a3c"/><text x="290" y="57" fill="#2c3e50">3,671</text>
+<text x="0" y="96" fill="#2c3e50">BM hung (after ~30 s)</text><rect x="210" y="82" width="400" height="20" rx="3" fill="#ffebee" stroke="#c62828"/><text x="618" y="97" fill="#2c3e50">19,744</text>
+<text x="0" y="136" fill="#2c3e50">BM with the fix</text><rect x="210" y="122" width="68" height="20" rx="3" fill="#e8f5e9" stroke="#2e7d32"/><text x="286" y="137" fill="#2c3e50">3,496</text>
+<line x1="210" y1="30" x2="210" y2="156" stroke="#adb5bd"/>
+<line x1="494" y1="30" x2="494" y2="156" stroke="#856404" stroke-width="2" stroke-dasharray="6 4"/><text x="500" y="40" fill="#856404" font-size="11.5">automatic brake: 14,000</text>
+<text x="0" y="186" fill="#6c757d" font-size="11.5">With the fix the memory stayed between 3,304 and 3,496 MiB. Without it, the kernel killed the server twice (out of memory).</text>
+</svg></div><figcaption>Linear scale, 0 to 22,000 MiB.</figcaption></figure>
+      </div>
+
+      <!-- PART 3 -->
+      <div class="slide-content">
+        <h3 class="slide-header">💬 Part 3 — Answering the Review Comments</h3>
+
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th>Review comment</th><th>What was done</th><th>Where</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="left">Lane percentages should account for time, not rows</td><td class="left">Right-lane and off-driving-lane percentages are weighted by the time between consecutive samples; they fall back to the row share when the timestamps are unusable. On two real runs (constant 0.05 s step) the values are unchanged.</td><td>#747 (commit <code>9bb2fa8</code>)</td></tr>
+              <tr><td class="left">Script mode in Python API mode does not wait for the experiment timeout</td><td class="left">A missing <code>else: time.sleep(experiment_timeout)</code>. It is the same hunk as in <code>feature/carla-python-api-metrics</code>, opened as an independent fix.</td><td>#749</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A <code>git merge-tree</code> check shows no textual conflicts between #747 and #742 and the <code>feature/carla-python-api-metrics</code> branch. Three more small fixes came out of this week's testing:</p>
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th>PR</th><th>Change</th><th>With ROS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#750</td><td class="left">The wait for the ego vehicle in <code>ControllerCarla</code> has a deadline (<code>BM_VEHICLE_WAIT_TIMEOUT</code>, 120 s by default, 0 disables it) and fails with a clear message</td><td class="left">Unchanged (no limit)</td></tr>
+              <tr><td>#751</td><td class="left">The world is switched back to asynchronous mode before the world generator starts</td><td class="left">Does nothing</td></tr>
+              <tr><td>#752</td><td class="left">The GUI no longer raises <code>KeyError: 'frame_1'</code> when a frame is renamed</td><td class="left">Same behaviour</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>As first written, #750 and #751 would also have affected ROS runs, because <code>ControllerCarla</code> and the launch block are shared with the ROS modes. An audit caught this and both now carry a ROS guard. The guard was checked with a simulated <code>ROS_VERSION</code>, not with a ROS run.</p>
+      </div>
+
+      <!-- PART 4 -->
+      <div class="slide-content">
+        <h3 class="slide-header">🛡️ Part 4 — A More Robust Setup on This PC</h3>
+
+        <p>The machine runs Ubuntu 26.04 with KDE Plasma, an RTX 5070 (12 GB) and 30 GB of RAM. CARLA runs in Docker, with two versions side by side: 0.9.15 with a Python 3.10 environment for Behavior Metrics, and 0.9.14 with a Python 3.7 environment for training.</p>
+
+        <div class="scroll-table">
+          <table class="results-table">
+            <thead>
+              <tr><th>Measure</th><th>What it prevents</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="left">Headless test server (<code>-RenderOffScreen</code>, quality Epic unchanged); the original server with a window stays stopped</td><td class="left">Window-related failures and two servers on the same port</td></tr>
+              <tr><td class="left">Launcher that kills leftover world generators, sets the world to asynchronous mode and starts BM with a timestamped log</td><td class="left">Starting on top of a previous session</td></tr>
+              <tr><td class="left">Memory monitor that stops the server above 14,000 MiB</td><td class="left">The server growing until the kernel kills it</td></tr>
+              <tr><td class="left">Read-only status monitor: server, BM, memory, orphan generator, last log line</td><td class="left">Not knowing what is still alive (not yet tested on the real server)</td></tr>
+              <tr><td class="left">Resizable BAR enabled in the BIOS; the brain resumes from <code>episodios.csv</code></td><td class="left">Changing the GPU setup; repeating episodes after a crash</td></tr>
+              <tr><td class="left">Idempotent patch scripts with backups, each change on its own branch</td><td class="left">Applying a patch twice or losing the original</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="methodology-box">
+          <h4>Result with a clean launch</h4>
+          <ul>
+            <li>Six episodes in 30 minutes with flat memory, and the full launch (reset, generator, simulation, finish) repeated without a hang.</li>
+            <li>A test with the world forced into synchronous mode on Town02 now logs the reset, shows no waiting loop and keeps the memory at about 3.4 GB.</li>
+          </ul>
+        </div>
+
+        <div class="status-box">
+          <h4>⚠️ What this does not show</h4>
+          <ul>
+            <li><strong>ROS modes were not run.</strong> A reviewer with ROS should check the guards.</li>
+            <li><strong>Other crashes</strong> (Vulkan errors, <code>Out of Local Memory</code>) are still unexplained and have not reappeared with the clean launch.</li>
+            <li><strong>#752 avoids the crash</strong>, but it is not known why the frame was missing from the layout.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PART 5 -->
+      <div class="slide-content">
+        <h3 class="slide-header">🔜 Part 5 — Future Work</h3>
+
+        <ol>
+          <li><strong>Clean the pull requests.</strong> Replace the internal marker comments left by the patch scripts with normal comments, and answer the pending review on #742 (pygame window).</li>
+          <li><strong>T5: robustness to camera height.</strong> Heights from 1.0 to 2.4 m with one T0 and three T4r runs each, run with the automatic restart of the server that is still to be written.</li>
+          <li><strong>ROS imports in script mode.</strong> A separate change that needs a test with ROS before it becomes a pull request.</li>
+          <li><strong>Restore the asynchronous world when BM exits,</strong> so the next launch does not depend on the reset.</li>
+          <li><strong>Pending from week 52.</strong> Diversity measurement, control series and Wasserstein analysis.</li>
+        </ol>
+      </div>
+
+      <!-- SUMMARY -->
+      <div class="online-results" style="background-color: #f8f9fa; border-left: 4px solid #1976d2; padding: 15px; margin: 20px 0;">
+        <h4>📌 WEEK 54 SUMMARY – DECEMBER 14, 2026</h4>
+        <p>🎯 <strong>Objective:</strong> Fix the intermittent Behavior Metrics hang and answer the review comments on the open pull requests.</p>
+        <p>🧪 <strong>Methodologies:</strong> Reproduction of the hang with the world forced into synchronous mode, memory monitoring of the CARLA server, small patches tested in the simulator (CARLA 0.9.15 in Docker, headless, Python 3.10, Python API mode) and sent as separate pull requests.</p>
+        <p>📈 <strong>Key Findings:</strong> The hang comes from starting BM on a world already synchronous with the map loaded; the server memory rises from 3.7 to 19.7 GB in about 30 s. With the world reset, it stays at about 3.4 GB.</p>
+        <p>✅ <strong>Achievements:</strong> Pull requests #749, #750, #751 and #752 opened, #747 updated with time-weighted lane percentages, ROS behaviour kept unchanged by guards, and a launcher with memory and status monitors.</p>
+        <p>❌ <strong>Limitations:</strong> No ROS runs; the cause chain contains one inferred step; the GUI error cause is unknown; marker comments still to be removed; the status monitor is untested on the real server.</p>
+        <p>🔜 <strong>Next Steps:</strong> Clean the pull requests and answer #742; T5 camera-height tests with automatic restart; the pending week-52 analyses.</p>
+      </div>
+
+      <div class="findings-summary">
+        <h4>📚 References</h4>
+        <ol>
+          <li>S. Paniego, R. Calvo-Palomino, J. M. Cañas. <em>Behavior Metrics: An open-source assessment tool for autonomous driving tasks.</em> SoftwareX 26, 2024. <a href="https://doi.org/10.1016/j.softx.2024.101702">doi:10.1016/j.softx.2024.101702</a></li>
+          <li>Pull requests <a href="https://github.com/JdeRobot/BehaviorMetrics/pull/749">#749</a>, <a href="https://github.com/JdeRobot/BehaviorMetrics/pull/750">#750</a>, <a href="https://github.com/JdeRobot/BehaviorMetrics/pull/751">#751</a>, <a href="https://github.com/JdeRobot/BehaviorMetrics/pull/752">#752</a> and <a href="https://github.com/JdeRobot/BehaviorMetrics/pull/747">#747</a> in JdeRobot/BehaviorMetrics.</li>
+        </ol>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 – Academic Blog by Armando Mateus | Updated: December 14, 2026 (Week 54)</p>
+  </footer>
+</body>
+</html>
