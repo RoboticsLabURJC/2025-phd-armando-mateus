@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Armando Mateus – Report December 14, 2026 (Week 54)</title>
+  <title>Armando Mateus – Report December 10, 2026 (Week 54)</title>
   <link rel="stylesheet" href="../style.css">
   <style>
     .slide-content { background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 8px; padding: 25px; margin: 30px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
@@ -48,9 +48,9 @@
 
   <main class="container">
     <article class="post">
-      <div class="week-banner">Week 54 · December 14, 2026</div>
+      <div class="week-banner">Week 54 · December 10, 2026</div>
       <h2>Fixing the Behavior Metrics Hang: Five Pull Requests and a More Robust Setup</h2>
-      <p class="date">December 14, 2026</p>
+      <p class="date">December 10, 2026</p>
 
       <!-- PART 1 -->
       <div class="slide-content">
@@ -189,7 +189,7 @@
 
       <!-- SUMMARY -->
       <div class="online-results" style="background-color: #f8f9fa; border-left: 4px solid #1976d2; padding: 15px; margin: 20px 0;">
-        <h4>📌 WEEK 54 SUMMARY – DECEMBER 14, 2026</h4>
+        <h4>📌 WEEK 54 SUMMARY – DECEMBER 10, 2026</h4>
         <p>🎯 <strong>Objective:</strong> Fix the intermittent Behavior Metrics hang and answer the review comments on the open pull requests.</p>
         <p>🧪 <strong>Methodologies:</strong> Reproduction of the hang with the world forced into synchronous mode, memory monitoring of the CARLA server, small patches tested in the simulator (CARLA 0.9.15 in Docker, headless, Python 3.10, Python API mode) and sent as separate pull requests.</p>
         <p>📈 <strong>Key Findings:</strong> The hang comes from starting BM on a world already synchronous with the map loaded; the server memory rises from 3.7 to 19.7 GB in about 30 s. With the world reset, it stays at about 3.4 GB.</p>
@@ -209,7 +209,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>© 2026 – Academic Blog by Armando Mateus | Updated: December 14, 2026 (Week 54)</p>
+    <p>© 2026 – Academic Blog by Armando Mateus | Updated: December 10, 2026 (Week 54)</p>
   </footer>
 </body>
 </html>
